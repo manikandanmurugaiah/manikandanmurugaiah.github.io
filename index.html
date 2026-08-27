@@ -462,5 +462,59 @@
   </div>
 </footer>
 <script src="assets/js/main.js"></script>
+
+<script>
+/* Academic portfolio interaction tracking */
+document.addEventListener('click', function (e) {
+  const a = e.target.closest('a');
+  if (!a || typeof gtag !== 'function') return;
+
+  const href = (a.getAttribute('href') || '').trim();
+  const text = (a.textContent || '').trim();
+  const label = (a.getAttribute('aria-label') || '').trim();
+  const combined = (text + ' ' + label + ' ' + href).toLowerCase();
+
+  let eventName = null;
+  let category = null;
+
+  if (combined.includes('cv') && (combined.includes('download') || href.toLowerCase().endsWith('.pdf'))) {
+    eventName = 'cv_download';
+    category = 'CV';
+  } else if (combined.includes('pdf') || href.toLowerCase().endsWith('.pdf')) {
+    eventName = 'publication_pdf_click';
+    category = 'Publication';
+  } else if (combined.includes('stratos') && combined.includes('github')) {
+    eventName = 'stratos_github_click';
+    category = 'Software';
+  } else if (combined.includes('falcon') && combined.includes('github')) {
+    eventName = 'falcon_github_click';
+    category = 'Software';
+  } else if (combined.includes('scholar.google') || combined.includes('google scholar')) {
+    eventName = 'google_scholar_click';
+    category = 'Academic Profile';
+  } else if (combined.includes('orcid.org') || combined.includes('orcid')) {
+    eventName = 'orcid_click';
+    category = 'Academic Profile';
+  } else if (combined.includes('linkedin.com') || combined.includes('linkedin')) {
+    eventName = 'linkedin_click';
+    category = 'Professional Profile';
+  } else if (combined.includes('drive.google.com') || combined.includes('browse materials') || combined.includes('course materials')) {
+    eventName = 'course_materials_click';
+    category = 'Teaching Resources';
+  } else if (combined.includes('github.com')) {
+    eventName = 'github_click';
+    category = 'GitHub';
+  }
+
+  if (eventName) {
+    gtag('event', eventName, {
+      link_text: text || label || 'link',
+      link_url: a.href,
+      event_category: category
+    });
+  }
+});
+</script>
+
 </body>
 </html>
